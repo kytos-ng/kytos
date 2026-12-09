@@ -11,6 +11,7 @@ from threading import Thread
 
 from openapi_core import Spec, unmarshal_request
 from openapi_core.exceptions import OpenAPIError
+from openapi_core.templating.paths.exceptions import PathNotFound
 from openapi_spec_validator import validate_spec
 from openapi_spec_validator.readers import read_from_filename
 
@@ -376,6 +377,30 @@ def _request_validation_result_or_400(errors: OpenAPIError) -> None:
     raise HTTPException(400, detail=error_response)
 
 
+def _toggle_trailing_slash(path: str) -> str:
+    """Add a trailing slash to path or remove it if it is present."""
+    return path[:-1] if path.endswith("/") else f"{path}/"
+
+
+def _unmarshal_request_or_400(openapi_request, spec: Spec) -> None:
+    """Validate openapi_request against spec ignoring the trailing slash.
+
+    Kytos serves every route with and without a trailing slash, so if the
+    path isn't found in the spec, it's tried again with the slash toggled.
+    """
+    try:
+        try:
+            unmarshal_request(openapi_request, spec)
+        except PathNotFound:
+            openapi_request.path = _toggle_trailing_slash(openapi_request.path)
+            try:
+                unmarshal_request(openapi_request, spec)
+            except PathNotFound as err:
+                _request_validation_result_or_400(err)
+    except OpenAPIError as err:
+        _request_validation_result_or_400(err)
+
+
 def validate_openapi_request(
     spec: Spec, request: Request, loop: AbstractEventLoop
 ) -> bytes:
@@ -389,10 +414,7 @@ def validate_openapi_request(
     if body:
         content_type_json_or_415(request)
     openapi_request = StarletteOpenAPIRequest(request, body)
-    try:
-        unmarshal_request(openapi_request, spec)
-    except OpenAPIError as err:
-        _request_validation_result_or_400(err)
+    _unmarshal_request_or_400(openapi_request, spec)
     return body
 
 
@@ -416,10 +438,7 @@ async def avalidate_openapi_request(
     if body:
         content_type_json_or_415(request)
     openapi_request = AStarletteOpenAPIRequest(request, body)
-    try:
-        unmarshal_request(openapi_request, spec)
-    except OpenAPIError as err:
-        _request_validation_result_or_400(err)
+    _unmarshal_request_or_400(openapi_request, spec)
     return body
 
 
