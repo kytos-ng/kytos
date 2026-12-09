@@ -115,6 +115,15 @@ class AStarletteOpenAPIRequest(_StarletteOpenAPIRequest):
             cookie=self.request.cookies,
         )
         self._body = body
+        self._path = self.request.url.path
+
+    @property
+    def path(self) -> str:
+        return self._path
+
+    @path.setter
+    def path(self, value: str) -> None:
+        self._path = value
 
     @property
     def body(self) -> Optional[str]:
@@ -146,6 +155,15 @@ class StarletteOpenAPIRequest(_StarletteOpenAPIRequest):
             cookie=self.request.cookies,
         )
         self._body = body
+        self._path = self.request.url.path
+
+    @property
+    def path(self) -> str:
+        return self._path
+
+    @path.setter
+    def path(self, value: str) -> None:
+        self._path = value
 
     @property
     def body(self) -> Optional[str]:
