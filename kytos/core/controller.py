@@ -718,7 +718,10 @@ class Controller:
             return None
 
         switch_id = ":".join(interface_id.split(":")[:-1])
-        interface_number = int(interface_id.split(":")[-1])
+        try:
+            interface_number = int(interface_id.split(":")[-1])
+        except ValueError:
+            return None
 
         switch = self.switches.get(switch_id)
 

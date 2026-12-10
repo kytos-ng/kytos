@@ -48,6 +48,16 @@ def test_get_tag_ranges():
     with pytest.raises(KytosInvalidTagRanges):
         get_tag_ranges(mock_ranges)
 
+    # Empty range
+    mock_ranges = [[]]
+    with pytest.raises(KytosInvalidTagRanges):
+        get_tag_ranges(mock_ranges)
+
+    # Range with more than two values
+    mock_ranges = [[1, 2, 3]]
+    with pytest.raises(KytosInvalidTagRanges):
+        get_tag_ranges(mock_ranges)
+
     # Range not ordered
     mock_ranges = [[20, 19]]
     with pytest.raises(KytosInvalidTagRanges):

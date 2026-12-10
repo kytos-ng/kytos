@@ -13,6 +13,8 @@ Added
 
 Fixed
 =====
+- Fixed ``get_interface_by_id`` raising ``ValueError`` on a non-integer port number; it now returns ``None``.
+- Fixed ``get_tag_ranges`` raising ``IndexError`` on an empty range; a range without one or two values now raises ``KytosInvalidTagRanges``.
 - Fixed ``kytosd`` shutting down an already running instance. Starting a second ``kytosd`` correctly aborted on the existing pidfile, but still sent ``SIGTERM`` to the PID read from that pidfile and deleted the file when exiting, terminating the running controller. ``SIGTERM`` is now only sent to the process' own PID, and the pidfile removal is only registered once the process owns the file.
 - Fixed pidfile directory creation failures and log issues
 - Fixed links reordering its endpoints when created.
