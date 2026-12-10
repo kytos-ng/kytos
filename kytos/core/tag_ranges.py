@@ -48,6 +48,9 @@ def get_tag_ranges(ranges: list[list[int]]):
     last_tag = 0
     ranges_n = len(ranges)
     for i in range(0, ranges_n):
+        if isinstance(ranges[i], list) and not 1 <= len(ranges[i]) <= 2:
+            msg = f"The range {ranges[i]} must have one or two values"
+            raise KytosInvalidTagRanges(msg)
         ranges[i] = map_singular_values(ranges[i])
         if ranges[i][0] > ranges[i][1]:
             msg = f"The range {ranges[i]} is not ordered"

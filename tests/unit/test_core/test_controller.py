@@ -468,6 +468,16 @@ class TestController:
 
         assert resp_interface == interface
 
+    def test_get_interface_by_id__invalid_port(self):
+        """Test get_interface_by_id method with a non-integer port."""
+        switch = MagicMock()
+        switch.interfaces = {1: MagicMock()}
+        self.controller.switches = {'00:00:00:00:00:00:00:01': switch}
+
+        for interface_id in ('00:00:00:00:00:00:00:01:abc',
+                             '00:00:00:00:00:00:00:01:', ':', ''):
+            assert self.controller.get_interface_by_id(interface_id) is None
+
     def test_get_switch_by_dpid(self):
         """Test get_switch_by_dpid method."""
         dpid = '00:00:00:00:00:00:00:01'
